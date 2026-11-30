@@ -1,0 +1,44 @@
+{
+    "name": "yepr/workflow-category",
+    "description": "A Joomla workflow plugin: transitions set the category of an item, in the workflows you choose",
+    "type": "joomla-plugin",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Herman Peeren",
+            "homepage": "https://yepr.nl"
+        }
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.0",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpunit/phpunit": "^10.5 || ^11.0",
+        "squizlabs/php_codesniffer": "^3.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Yepr\\Plugin\\Workflow\\Category\\": "src/plugins/workflow/category/src/",
+            "Yepr\\Plugin\\Workflow\\Category\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "cs": "phpcs",
+        "cs-fix": "php-cs-fixer fix",
+        "cs-fix-dry": "php-cs-fixer fix --dry-run --diff",
+        "build": "php build/build.php",
+        "install-local": [
+            "@build",
+            "php tools/install-local.php"
+        ],
+        "cypress": "npx cypress run"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

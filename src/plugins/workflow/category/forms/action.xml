@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<fields name="options">
+		<fieldset name="actions" label="COM_WORKFLOW_TRANSITION_ACTIONS_LABEL">
+			<field
+				name="category_id"
+				type="category"
+				label="PLG_WORKFLOW_CATEGORY_FIELD_CATEGORY_LABEL"
+				description="PLG_WORKFLOW_CATEGORY_FIELD_CATEGORY_DESC"
+				extension="com_content"
+				filter="integer"
+				default=""
+				published="0,1"
+				>
+				<option value="">JOPTION_DO_NOT_USE</option>
+			</field>
+			<field
+				name="category_choose_groups"
+				type="usergrouplist"
+				label="PLG_WORKFLOW_CATEGORY_FIELD_CHOOSE_GROUPS_LABEL"
+				description="PLG_WORKFLOW_CATEGORY_FIELD_CHOOSE_GROUPS_DESC"
+				multiple="true"
+				layout="joomla.form.field.list-fancy-select"
+				filter="intarray"
+			/>
+			<field
+				name="category_choose_categories"
+				type="category"
+				label="PLG_WORKFLOW_CATEGORY_FIELD_CHOOSE_CATEGORIES_LABEL"
+				description="PLG_WORKFLOW_CATEGORY_FIELD_CHOOSE_CATEGORIES_DESC"
+				extension="com_content"
+				multiple="true"
+				layout="joomla.form.field.list-fancy-select"
+				filter="intarray"
+				published="0,1"
+				showon="category_choose_groups!:"
+			/>
+		</fieldset>
+	</fields>
+</form>

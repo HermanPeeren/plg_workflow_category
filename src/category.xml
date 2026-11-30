@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="plugin" group="workflow" method="upgrade">
+	<name>plg_workflow_category</name>
+	<author>Herman Peeren</author>
+	<creationDate>2026-11</creationDate>
+	<copyright>Copyright (C) 2025 Open Source Matters, Inc.; 2026 Yepr, Herman Peeren. All rights reserved.</copyright>
+	<license>GNU General Public License version 3 or later; see LICENSE.txt</license>
+	<authorUrl>https://yepr.nl</authorUrl>
+	<version>1.0.0</version>
+	<description>PLG_WORKFLOW_CATEGORY_XML_DESCRIPTION</description>
+	<namespace path="src">Yepr\Plugin\Workflow\Category</namespace>
+	<scriptfile>script.php</scriptfile>
+
+	<files folder="plugins/workflow/category">
+		<folder plugin="category">services</folder>
+		<folder>forms</folder>
+		<folder>language</folder>
+		<folder>src</folder>
+	</files>
+
+	<media destination="plg_workflow_category" folder="media/plg_workflow_category">
+		<folder>js</folder>
+	</media>
+
+	<config>
+		<fields name="params">
+			<fieldset
+				name="basic"
+				addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
+				addruleprefix="Yepr\Plugin\Workflow\Category\Rule"
+			>
+				<field
+					name="allowedlist"
+					type="WorkflowComponentSections"
+					label="JWORKFLOW_EXTENSION_ALLOWED_LABEL"
+					description="JWORKFLOW_EXTENSION_ALLOWED_DESCRIPTION"
+					multiple="multiple"
+					layout="joomla.form.field.list-fancy-select"
+				/>
+				<field
+					name="forbiddenlist"
+					type="WorkflowComponentSections"
+					label="JWORKFLOW_EXTENSION_FORBIDDEN_LABEL"
+					description="JWORKFLOW_EXTENSION_FORBIDDEN_DESCRIPTION"
+					multiple="multiple"
+					layout="joomla.form.field.list-fancy-select"
+				/>
+				<field
+					name="workflows_included"
+					type="Workflows"
+					label="PLG_WORKFLOW_CATEGORY_WORKFLOWS_INCLUDED_LABEL"
+					description="PLG_WORKFLOW_CATEGORY_WORKFLOWS_INCLUDED_DESC"
+					multiple="multiple"
+					layout="joomla.form.field.list-fancy-select"
+					validate="Categoryworkflows"
+					message="PLG_WORKFLOW_CATEGORY_WORKFLOWS_CONFLICT"
+				/>
+				<field
+					name="workflows_excluded"
+					type="Workflows"
+					label="PLG_WORKFLOW_CATEGORY_WORKFLOWS_EXCLUDED_LABEL"
+					description="PLG_WORKFLOW_CATEGORY_WORKFLOWS_EXCLUDED_DESC"
+					multiple="multiple"
+					layout="joomla.form.field.list-fancy-select"
+					validate="Workflowlists"
+					message="PLG_WORKFLOW_CATEGORY_WORKFLOWS_CONFLICT"
+				/>
+			</fieldset>
+			<fieldset
+				name="start"
+				label="PLG_WORKFLOW_CATEGORY_FIELDSET_START_LABEL"
+				description="PLG_WORKFLOW_CATEGORY_FIELDSET_START_DESC"
+				addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
+				addruleprefix="Yepr\Plugin\Workflow\Category\Rule"
+			>
+				<field
+					name="start_categories"
+					type="subform"
+					label="PLG_WORKFLOW_CATEGORY_START_CATEGORIES_LABEL"
+					description="PLG_WORKFLOW_CATEGORY_START_CATEGORIES_DESC"
+					multiple="true"
+					layout="joomla.form.field.subform.repeatable-table"
+					validate="Startcategories"
+					message="PLG_WORKFLOW_CATEGORY_START_CATEGORIES_INVALID"
+				>
+					<form>
+						<field
+							name="workflow"
+							type="Workflows"
+							label="PLG_WORKFLOW_CATEGORY_START_WORKFLOW_LABEL"
+							addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
+							required="true"
+						>
+							<option value="">JSELECT</option>
+						</field>
+						<field
+							name="category"
+							type="Workflowcategories"
+							label="PLG_WORKFLOW_CATEGORY_START_CATEGORY_LABEL"
+							addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
+							required="true"
+						>
+							<option value="">JSELECT</option>
+						</field>
+					</form>
+				</field>
+			</fieldset>
+		</fields>
+	</config>
+
+	<updateservers>
+		<server type="extension" priority="1" name="Workflow - Category">https://raw.githubusercontent.com/HermanPeeren/plg_workflow_category/main/updates.xml</server>
+	</updateservers>
+</extension>
