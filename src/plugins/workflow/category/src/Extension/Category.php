@@ -176,6 +176,10 @@ final class Category extends CMSPlugin implements SubscriberInterface
 
 	/**
 	 * A batch move does not move items that are in a workflow this plugin works in.
+	 *
+	 * Only effective where workflow plugins are loaded during the batch: Joomla 6.2's
+	 * AdminModel::batchMove() loads only the content and system plugins (a proposed core
+	 * change). Until then the list view disables the batch category (onAfterDisplay()).
 	 */
 	public function onBeforeBatch(BeforeBatchEvent $event): void
 	{
@@ -209,13 +213,15 @@ final class Category extends CMSPlugin implements SubscriberInterface
 	}
 
 	/**
-	 * When the plugin works in every workflow of the component, the batch category
-	 * field is disabled in the list view (as core's plugin does). Otherwise
-	 * onBeforeBatch() keeps the items it is about in their category.
+	 * The batch category field is disabled in the list view (as core's plugin does).
+	 *
+	 * Joomla does not load workflow plugins for a batch move, so onBeforeBatch() cannot be
+	 * relied on, and the list can hold items of several workflows: the field is disabled
+	 * for all of them. Items in other workflows can still be moved in their edit form.
 	 */
 	public function onAfterDisplay(DisplayEvent $event): void
 	{
-		if (!$this->app()->isClient('administrator') || !$this->getWorkflowFilter()->allowsAll()) {
+		if (!$this->app()->isClient('administrator')) {
 			return;
 		}
 
@@ -295,6 +301,13 @@ final class Category extends CMSPlugin implements SubscriberInterface
 			$category  = CategoryPolicy::categoryOnTransition((int) $table->{$column}, $target, $userChose);
 
 			if ($category === null) {
+				continue;
+			}
+
+			// The most common reason a move fails, said plainly rather than as "could not be moved".
+			if ($this->aliasTakenIn($table, $category)) {
+				$this->app()->enqueueMessage(Text::sprintf('PLG_WORKFLOW_CATEGORY_ITEM_ALIAS_TAKEN', $pk, $category), 'error');
+				$errors++;
 				continue;
 			}
 
@@ -610,7 +623,10 @@ final class Category extends CMSPlugin implements SubscriberInterface
 			)
 			->join('INNER', $db->quoteName('#__workflow_stages', 's'), $db->quoteName('s.id') . ' = ' . $db->quoteName('a.stage_id'))
 			->where($db->quoteName('t.workflow_id') . ' = ' . $db->quoteName('s.workflow_id'))
-			->where('(' . $db->quoteName('t.from_stage_id') . ' = ' . $db->quoteName('a.stage_id') . ' OR ' . $db->quoteName('t.from_stage_id') . ' = -1)')
+			->where(
+				'(' . $db->quoteName('t.from_stage_id') . ' = ' . $db->quoteName('a.stage_id')
+				. ' OR ' . $db->quoteName('t.from_stage_id') . ' = -1)'
+			)
 			->where($db->quoteName('t.published') . ' = 1')
 			->bind(':context', $context)
 			->bind(':pk', $pk, ParameterType::INTEGER);
@@ -648,6 +664,34 @@ final class Category extends CMSPlugin implements SubscriberInterface
 		}
 
 		return $ids;
+	}
+
+	/**
+	 * Has another item in this category the same alias as this one?
+	 */
+	private function aliasTakenIn(Table $table, int $categoryId): bool
+	{
+		$aliasColumn = $table->getColumnAlias('alias');
+
+		if (!$table->hasField($aliasColumn) || (string) $table->{$aliasColumn} === '') {
+			return false;
+		}
+
+		$db     = $this->getDatabase();
+		$key    = $table->getKeyName();
+		$alias  = (string) $table->{$aliasColumn};
+		$pk     = (int) $table->{$key};
+		$query  = $db->createQuery()
+			->select('COUNT(*)')
+			->from($db->quoteName($table->getTableName()))
+			->where($db->quoteName($aliasColumn) . ' = :alias')
+			->where($db->quoteName($table->getColumnAlias('catid')) . ' = :catid')
+			->where($db->quoteName($key) . ' <> :pk')
+			->bind(':alias', $alias)
+			->bind(':catid', $categoryId, ParameterType::INTEGER)
+			->bind(':pk', $pk, ParameterType::INTEGER);
+
+		return (int) $db->setQuery($query)->loadResult() > 0;
 	}
 
 	/**

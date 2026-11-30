@@ -46,6 +46,11 @@ final class StartcategoriesRule extends FormRule implements DatabaseAwareInterfa
 	 */
 	public function test(\SimpleXMLElement $element, $value, $group = null, ?Registry $input = null, ?Form $form = null)
 	{
+		// Form::validate() reads the value from a Registry, which turns the rows into objects.
+		if (\is_object($value)) {
+			$value = get_object_vars($value);
+		}
+
 		if (!\is_array($value) || $value === []) {
 			return true;
 		}
@@ -62,15 +67,23 @@ final class StartcategoriesRule extends FormRule implements DatabaseAwareInterfa
 			}
 
 			if (isset($seen[$workflowId])) {
-				throw new \UnexpectedValueException(Text::sprintf('PLG_WORKFLOW_CATEGORY_START_CATEGORIES_DOUBLE', $this->workflowTitle($workflowId)));
+				throw new \UnexpectedValueException(
+					Text::sprintf('PLG_WORKFLOW_CATEGORY_START_CATEGORIES_DOUBLE', $this->workflowTitle($workflowId))
+				);
 			}
 
 			$seen[$workflowId] = true;
 
 			$extension = $this->workflowExtension($workflowId);
 
-			if ($extension === null || $this->workflowOfCategory($extension, $categoryId) !== $workflowId) {
-				throw new \UnexpectedValueException(Text::sprintf('PLG_WORKFLOW_CATEGORY_START_CATEGORIES_WRONG_WORKFLOW', $this->workflowTitle($workflowId)));
+			if (
+				$extension === null
+				|| $this->categoryExtension($categoryId) !== explode('.', $extension)[0]
+				|| $this->workflowOfCategory($extension, $categoryId) !== $workflowId
+			) {
+				throw new \UnexpectedValueException(
+					Text::sprintf('PLG_WORKFLOW_CATEGORY_START_CATEGORIES_WRONG_WORKFLOW', $this->workflowTitle($workflowId))
+				);
 			}
 		}
 
@@ -89,6 +102,23 @@ final class StartcategoriesRule extends FormRule implements DatabaseAwareInterfa
 		$extension = $db->setQuery($query)->loadResult();
 
 		return \is_string($extension) && $extension !== '' ? $extension : null;
+	}
+
+	/**
+	 * The component a category belongs to: com_content, ...
+	 */
+	private function categoryExtension(int $categoryId): ?string
+	{
+		$db    = $this->getDatabase();
+		$query = $db->createQuery()
+			->select($db->quoteName('extension'))
+			->from($db->quoteName('#__categories'))
+			->where($db->quoteName('id') . ' = :id')
+			->bind(':id', $categoryId, ParameterType::INTEGER);
+
+		$extension = $db->setQuery($query)->loadResult();
+
+		return \is_string($extension) ? $extension : null;
 	}
 
 	private function workflowTitle(int $workflowId): string

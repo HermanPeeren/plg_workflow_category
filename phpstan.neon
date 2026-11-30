@@ -4,6 +4,9 @@ includes:
 parameters:
     level: 8
 
+    # A cache per repository: several repositories are analysed side by side.
+    tmpDir: .phpstan-cache
+
     paths:
         - src/plugins/workflow/category/src
         - src/plugins/workflow/category/services
@@ -33,5 +36,6 @@ parameters:
             message: '#(Parameter \#[12] \$\w+ of method Joomla\\Database\\QueryInterface::(from|delete|update|insert|select|where|set|whereIn|whereNotIn|join|order)\(\) expects .+, array\|string given|Binary operation "\." between .*array\|string.* results in an error)#'
             paths:
                 - src/plugins/workflow/category/src
+                - tools/setup-test-site.php
 
     treatPhpDocTypesAsCertain: false
