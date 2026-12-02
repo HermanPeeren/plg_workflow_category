@@ -53,7 +53,7 @@ from the table (`getTypeAlias()`), which is `com_content.article` in both.
 
 ## The development site
 
-`/joomla` holds Joomla 6.2.1, installed and git-ignored:
+`/joomla` holds Joomla 6.2.2, installed and git-ignored:
 
 - URL: http://localhost/plg_workflow_category/joomla (WAMP's Apache);
 - database `jlatest-workflow-category` (user `root`, no password), table prefix `jwc_`;
@@ -63,7 +63,7 @@ To set it up again from scratch (check the latest stable release first with
 `gh release view --repo joomla/joomla-cms --json tagName --jq .tagName`):
 
 ```bash
-curl -sSL -o joomla.tar.gz https://github.com/joomla/joomla-cms/releases/download/6.2.1/Joomla_6.2.1-Stable-Full_Package.tar.gz
+curl -sSL -o joomla.tar.gz https://github.com/joomla/joomla-cms/releases/download/6.2.2/Joomla_6.2.2-Stable-Full_Package.tar.gz
 mkdir -p joomla && tar -xzf joomla.tar.gz -C joomla && rm joomla.tar.gz
 mysql -uroot -e 'CREATE DATABASE `jlatest-workflow-category`'
 php joomla/installation/joomla.php install -n --site-name="Workflow Category dev" --admin-user=Admin --admin-username=<user> --admin-password=<password> --admin-email=admin@example.invalid --db-type=mysqli --db-host=localhost --db-user=root --db-pass= --db-name=jlatest-workflow-category --db-prefix=jwc_

@@ -130,7 +130,8 @@ final class StartcategoriesRule extends FormRule implements DatabaseAwareInterfa
 			->where($db->quoteName('id') . ' = :id')
 			->bind(':id', $workflowId, ParameterType::INTEGER);
 
-		return Text::_((string) $db->setQuery($query)->loadResult()) . ' (' . $workflowId . ')';
+		// Joomla shows messages as HTML; a workflow title has no filter of its own.
+		return htmlspecialchars(Text::_((string) $db->setQuery($query)->loadResult()), ENT_QUOTES, 'UTF-8') . ' (' . $workflowId . ')';
 	}
 
 	/**

@@ -8,7 +8,7 @@ This review is a **release step**: before a version is tagged, go through the ch
 the end. The rules that can be checked automatically are tested on every run in
 `tests/Unit/SecurityTest.php` (part of `composer test`, so of CI).
 
-Last full review: none yet (1.0.0 not released).
+Last full review: 1.0.0, 2026-12-02.
 
 ## What is input here
 
@@ -68,6 +68,9 @@ The plugin outputs only language strings (field descriptions and messages) and I
 titles in the plugin form and messages go through `Text::_()`; the list fields escape their
 options. `SecurityTest::testMessagesAreLanguageStrings` checks that no message is a raw
 variable.
+
+Workflow titles in the form rules' messages are escaped: Joomla shows messages as HTML,
+and core's workflow form has no filter on the title.
 
 ### SQL injection
 

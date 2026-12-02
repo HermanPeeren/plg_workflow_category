@@ -79,7 +79,8 @@ final class CategoryworkflowsRule extends FormRule implements DatabaseAwareInter
 			}
 
 			if (!$component instanceof CategoryServiceInterface) {
-				$without[] = Text::_((string) $workflow->title) . ' (' . $workflow->extension . ')';
+				// Joomla shows messages as HTML; a workflow title has no filter of its own.
+				$without[] = htmlspecialchars(Text::_((string) $workflow->title) . ' (' . $workflow->extension . ')', ENT_QUOTES, 'UTF-8');
 			}
 		}
 
