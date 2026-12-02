@@ -53,14 +53,22 @@ every workflow it works in. So first set:
 
 Then enable the plugin.
 
-Requires Joomla 6.1 or later and PHP 8.3 or later.
+Requires Joomla 6.2.1 or later and PHP 8.3 or later.
 
 ## Known limits
 
-- **Batch move.** Joomla does not load workflow plugins during a batch move, so the plugin
-  cannot check one on the server. It disables the category of the batch dialog in the
-  list view instead, for all items of the component (as core's proposed plugin does).
-  Items in other workflows can still be moved in their edit form.
+- **Batch move and copy.** Joomla 6.2 does not load workflow plugins during a batch, so
+  the plugin cannot check one on the server. It disables the category of the batch dialog
+  in the list view, for all items of the component (as core's proposed plugin does), but
+  that is in the browser only: a user with edit rights on an item can still batch-move it
+  with a request made by hand, and a batch copy does not use the start category. Items in
+  other workflows can still be moved in their edit form.
+- **A chosen category stays when the transition does not run.** The choice is saved with
+  the item; Joomla runs the transition afterwards. If another plugin stops that transition,
+  the item keeps the chosen category in its old stage.
+- **"Execute transition" is "may move".** A transition that moves items is only checked
+  for the right to execute it, as Joomla's own workflow plugins do: give that right only
+  to who may move items into its category.
 - A transition that moves an item to a category that already has an item with the same
   alias stops with a message; change the alias and run it again.
 

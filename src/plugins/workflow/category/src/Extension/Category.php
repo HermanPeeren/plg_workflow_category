@@ -22,6 +22,7 @@ use Joomla\CMS\Event\View\DisplayEvent;
 use Joomla\CMS\Event\Workflow\WorkflowTransitionEvent;
 use Joomla\CMS\Form\Form;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Log\Log;
 use Joomla\CMS\MVC\Factory\MVCFactoryServiceInterface;
 use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Table\Category as CategoryTable;
@@ -156,7 +157,7 @@ final class Category extends CMSPlugin implements SubscriberInterface
 			$submitted,
 			(array) $options->get('category_choose_categories', []),
 			$this->ancestors($submitted)
-		);
+		) && $this->isUsableCategory($context, $submitted);
 
 		$category = CategoryPolicy::categoryOnSave($original, $submitted, $mayChoose, $allowed);
 
@@ -177,9 +178,11 @@ final class Category extends CMSPlugin implements SubscriberInterface
 	/**
 	 * A batch move does not move items that are in a workflow this plugin works in.
 	 *
-	 * Only effective where workflow plugins are loaded during the batch: Joomla 6.2's
-	 * AdminModel::batchMove() loads only the content and system plugins (a proposed core
-	 * change). Until then the list view disables the batch category (onAfterDisplay()).
+	 * Only effective where workflow plugins are loaded during the batch and the event is
+	 * sent. In Joomla 6.2 neither holds for articles: com_content's ArticleModel::batchMove()
+	 * loads only the system plugins and sends no onBeforeBatch (a proposed core change does
+	 * both). Until then the list view disables the batch category in the browser
+	 * (onAfterDisplay()), which is no protection against a hand-made request.
 	 */
 	public function onBeforeBatch(BeforeBatchEvent $event): void
 	{
@@ -321,11 +324,14 @@ final class Category extends CMSPlugin implements SubscriberInterface
 					);
 					$errors++;
 				}
-			} catch (\RuntimeException $e) {
-				$this->app()->enqueueMessage(
-					Text::sprintf('PLG_WORKFLOW_CATEGORY_ITEM_UPDATE_FAILED', $pk, $category) . ' ' . $e->getMessage(),
-					'error'
+			} catch (\Throwable $e) {
+				// The reason (a database error, say) goes to the log, not to the screen.
+				Log::add(
+					\sprintf('Moving item %d of %s to category %d failed: %s', $pk, $context, $category, $e->getMessage()),
+					Log::ERROR,
+					'plg_workflow_category'
 				);
+				$this->app()->enqueueMessage(Text::sprintf('PLG_WORKFLOW_CATEGORY_ITEM_UPDATE_FAILED', $pk, $category), 'error');
 				$errors++;
 			}
 		}
@@ -640,6 +646,30 @@ final class Category extends CMSPlugin implements SubscriberInterface
 		}
 
 		return false;
+	}
+
+	/**
+	 * Can items of this context be put in this category: it exists, belongs to the
+	 * component, and is published or unpublished (not archived or trashed)?
+	 */
+	private function isUsableCategory(string $context, int $categoryId): bool
+	{
+		if ($categoryId <= 0) {
+			return false;
+		}
+
+		$extension = explode('.', $context)[0];
+		$db        = $this->getDatabase();
+		$query     = $db->createQuery()
+			->select('COUNT(*)')
+			->from($db->quoteName('#__categories'))
+			->where($db->quoteName('id') . ' = :id')
+			->where($db->quoteName('extension') . ' = :extension')
+			->whereIn($db->quoteName('published'), [0, 1])
+			->bind(':id', $categoryId, ParameterType::INTEGER)
+			->bind(':extension', $extension);
+
+		return (int) $db->setQuery($query)->loadResult() > 0;
 	}
 
 	/**

@@ -159,6 +159,15 @@ foreach (['Draft', 'Review', 'Published', 'Blog'] as $title) {
 
 $categories['Uncategorised'] = 2;
 
+// A trashed category under Editorial: within the categories to choose from, but not usable.
+$categories['Trashed'] = $category('Trashed [test]', $editorial, ['workflow_id' => 'inherit']);
+$db->setQuery(
+    $db->createQuery()
+        ->update($db->quoteName('#__categories'))
+        ->set($db->quoteName('published') . ' = -2')
+        ->where($db->quoteName('id') . ' = ' . (int) $categories['Trashed'])
+)->execute();
+
 // Another category in the Basic Workflow, to move articles to.
 $categories['Other'] = $category('Other [test]', 1, ['workflow_id' => 'use_default']);
 

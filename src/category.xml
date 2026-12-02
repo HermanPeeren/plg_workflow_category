@@ -6,7 +6,7 @@
 	<copyright>Copyright (C) 2025 Open Source Matters, Inc.; 2026 Yepr, Herman Peeren. All rights reserved.</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE.txt</license>
 	<authorUrl>https://yepr.nl</authorUrl>
-	<version>1.0.0</version>
+	<version>1.0.1</version>
 	<description>PLG_WORKFLOW_CATEGORY_XML_DESCRIPTION</description>
 	<namespace path="src">Yepr\Plugin\Workflow\Category</namespace>
 	<scriptfile>script.php</scriptfile>
@@ -32,6 +32,7 @@
 				<field
 					name="allowedlist"
 					type="WorkflowComponentSections"
+					filter="cmd"
 					label="JWORKFLOW_EXTENSION_ALLOWED_LABEL"
 					description="JWORKFLOW_EXTENSION_ALLOWED_DESCRIPTION"
 					multiple="multiple"
@@ -40,6 +41,7 @@
 				<field
 					name="forbiddenlist"
 					type="WorkflowComponentSections"
+					filter="cmd"
 					label="JWORKFLOW_EXTENSION_FORBIDDEN_LABEL"
 					description="JWORKFLOW_EXTENSION_FORBIDDEN_DESCRIPTION"
 					multiple="multiple"
@@ -48,6 +50,7 @@
 				<field
 					name="workflows_included"
 					type="Workflows"
+					filter="intarray"
 					label="PLG_WORKFLOW_CATEGORY_WORKFLOWS_INCLUDED_LABEL"
 					description="PLG_WORKFLOW_CATEGORY_WORKFLOWS_INCLUDED_DESC"
 					multiple="multiple"
@@ -58,6 +61,7 @@
 				<field
 					name="workflows_excluded"
 					type="Workflows"
+					filter="intarray"
 					label="PLG_WORKFLOW_CATEGORY_WORKFLOWS_EXCLUDED_LABEL"
 					description="PLG_WORKFLOW_CATEGORY_WORKFLOWS_EXCLUDED_DESC"
 					multiple="multiple"
@@ -87,6 +91,7 @@
 						<field
 							name="workflow"
 							type="Workflows"
+							filter="integer"
 							label="PLG_WORKFLOW_CATEGORY_START_WORKFLOW_LABEL"
 							addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
 							required="true"
@@ -96,6 +101,7 @@
 						<field
 							name="category"
 							type="Workflowcategories"
+							filter="integer"
 							label="PLG_WORKFLOW_CATEGORY_START_CATEGORY_LABEL"
 							addfieldprefix="Yepr\Plugin\Workflow\Category\Field"
 							required="true"

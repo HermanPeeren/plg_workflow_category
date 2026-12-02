@@ -190,6 +190,27 @@ describe('Workflow - Category', () => {
       });
     });
 
+    it('refuses a chosen category that is trashed', () => {
+      newArticle('Trashed choice test', site.categories.Draft).then((id) => {
+        cy.chooseOption('#jform_transition', site.transitions['Submit [test]']);
+        cy.submitTask('article.apply');
+
+        // The field doesn't offer a trashed category: post it as a crafted request would.
+        cy.get('#item-form').then(($form) => {
+          $form.find('[name="jform[catid]"]').remove();
+          $form.append(`<input type="hidden" name="jform[catid]" value="${site.categories.Trashed}">`);
+        });
+        cy.chooseOption('#jform_transition', site.transitions['Publish [test]']);
+        cy.submitTask('article.apply');
+        cy.get('#system-message-container').should('contain.text', 'cannot be chosen with this transition');
+
+        cy.articleState(id).its('catid').then((catid) => {
+          expect(Number(catid)).to.eq(site.categories.Published);
+        });
+        closeArticle();
+      });
+    });
+
     /*
      * Joomla does not load the workflow plugins for a batch move (AdminModel::batchMove()
      * imports only the content and system plugins), so the plugin cannot stop one on the

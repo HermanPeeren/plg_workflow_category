@@ -8,7 +8,7 @@ This review is a **release step**: before a version is tagged, go through the ch
 the end. The rules that can be checked automatically are tested on every run in
 `tests/Unit/SecurityTest.php` (part of `composer test`, so of CI).
 
-Last full review: 1.0.0, 2026-12-02.
+Last full review: 1.0.1, 2026-12-02.
 
 ## What is input here
 
@@ -41,10 +41,11 @@ The read-only category field is a convenience. The rule is enforced on the serve
 `onContentBeforeSave`, whatever the form sends; a Cypress spec posts a changed category
 with the field read-only and checks that it is undone.
 
-Exception: the batch dialog. Joomla does not load workflow plugins for a batch move, so
-there the category is only disabled in the browser. A hand-made request can batch-move an
-item; it needs `core.edit` on the item, as any category change in the edit form outside a
-workflow does. See "Known limits".
+Exception: the batch dialog. Joomla 6.2 does not load workflow plugins for a batch (and
+com_content's batch move sends no `onBeforeBatch`), so there the category is only disabled
+in the browser. A hand-made request can batch-move an item; it needs `core.edit` on the item
+and `core.create` in the target category, as any category change outside a workflow does.
+See "Known limits".
 
 ### No 3: don't do your own crypto
 
@@ -99,13 +100,28 @@ No `eval`, `exec`, `unserialize` etc. (checked by `SecurityTest`).
 
 - Changing the plugin or a transition needs the rights to manage plugins / workflows.
 - Choosing a category needs: a chooser group of the transition, the right to execute the
-  transition, and edit rights on the item (checked by Joomla before the save).
+  transition, edit rights on the item and the right to create items in the chosen category
+  (both checked by Joomla before the save; the latter since 6.2.1, the minimum version).
+  The chosen category must exist, belong to the component and not be archived or trashed
+  (`Category::isUsableCategory()`).
 - Moving an item with a transition is done by the transition, which Joomla only runs for a
-  user who may execute it.
+  user who may execute it. Like Joomla's own workflow plugins, nothing else is checked:
+  the right to execute such a transition is the right to move items into its category.
 
 ## Known limits
 
-- Batch moves are not checked on the server (see above and `docs/development.md`).
+- Batch moves are not checked on the server, and a batch copy does not use the start
+  category (see above and `docs/development.md`).
+- A chosen category stays when another plugin stops the transition it was chosen with.
+
+## Reviews
+
+- 1.0.1 (2026-12-02): an independent code review and a walk through the manual's Security
+  section. Fixed: the chosen category is checked to exist, to belong to the component and
+  not to be archived or trashed; Joomla 6.2.1 is the minimum (its category permission
+  check); a failed move logs the reason instead of showing a database message; the
+  plugin's settings fields have filters. Documented: batch moves and copies, a vetoed
+  transition, "execute transition" as the right to move.
 
 ## Release checklist
 

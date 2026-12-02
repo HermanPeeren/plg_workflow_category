@@ -7,7 +7,7 @@
 ```
 src/
   category.xml                         the manifest; <files folder="plugins/workflow/category">
-  script.php                           install script (a service provider): Joomla 6.1 / PHP 8.3 checks;
+  script.php                           install script (a service provider): Joomla 6.2.1 / PHP 8.3 checks;
                                        leaves the plugin disabled on install
   media/plg_workflow_category/js/      disable-category-batch.js (the batch dialog's category)
   plugins/workflow/category/
@@ -113,12 +113,18 @@ plugin get the update.
 
 ## Known limits
 
-- **Batch move.** `AdminModel::batchMove()` (and com_content's override) loads only the
-  content and system plugins, so `onBeforeBatch` of a workflow plugin is never called for
-  a batch move. The plugin disables the batch category in the list view instead, for all
-  items of the component, also those in workflows the plugin doesn't work in. A request
-  made by hand can still batch-move an item; it needs `core.edit` on it. Fixing this needs
-  core: load the workflow plugins in `batchMove()` when workflows are on.
+- **Batch move and copy.** com_content's `ArticleModel::batchMove()` loads only the system
+  plugins and sends no `onBeforeBatch`; `AdminModel::batch()` loads only the content
+  plugins. So a workflow plugin is never asked about a batch. The plugin disables the batch
+  category in the list view instead, for all items of the component, also those in
+  workflows the plugin doesn't work in. That is in the browser only: a request made by hand
+  can still batch-move an item (it needs `core.edit` on it and `core.create` in the target
+  category), and a batch copy lands in the chosen category, not the start category.
+  Fixing this needs core (the proposed change loads the workflow plugins for a batch and
+  sends `onBeforeBatch` from com_content's `batchMove()`) or a separate system plugin.
+- **A vetoed transition keeps the chosen category.** The choice is accepted in
+  `onContentBeforeSave`; com_content runs the transition after the save
+  (`workflowAfterSave()`), and no event follows a transition that another plugin stopped.
 - **New items** keep an editable category: the category decides the workflow, and only
   then is the start category known.
 - **Moving into a category with the same alias** fails (Joomla's unique alias per

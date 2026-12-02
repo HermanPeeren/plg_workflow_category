@@ -30,10 +30,11 @@ return new class () implements ServiceProviderInterface {
 			InstallerScriptInterface::class,
 			static fn (): InstallerScriptInterface => new class () implements InstallerScriptInterface {
 				/**
-				 * The oldest Joomla this runs on: the provider uses lazy plugin loading
-				 * ($container->lazy()), which came in Joomla 6.1.
+				 * The oldest Joomla this runs on: 6.2.1, whose forms check the right to create
+				 * items in a category the item is moved to (CategoryChangeTrait), which the
+				 * category choice of a transition relies on.
 				 */
-				private const MINIMUM_JOOMLA = '6.1';
+				private const MINIMUM_JOOMLA = '6.2.1';
 
 				private const MINIMUM_PHP = '8.3';
 
